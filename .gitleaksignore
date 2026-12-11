@@ -1,0 +1,8 @@
+# Exact historical fingerprints, reviewed 2026-12-11. One intentional Supabase publishable key.
+# Keep generic-api-key enabled; do not extend these exceptions to new findings.
+0da31a47062a46604bcce38383c1d6077a7f9078:src/pages/AccessibilityChecklist.jsx:generic-api-key:5
+2b2a2ff3591b6714b783b82364620468e995bc93:src/pages/AccessibilityChecklistV2.jsx:generic-api-key:9
+5bada04d812f93eaa3995497780279d96905dd2b:src/pages/InternalToolsHome.jsx:generic-api-key:7
+811493a450e5c822d44420f67acb33b488584309:src/accessibilityEvidence.js:generic-api-key:2
+811493a450e5c822d44420f67acb33b488584309:src/pages/AccessibilityChecklistV2.jsx:generic-api-key:9
+ce0a417f76d27f96ea158ae710b93991725c56fb:src/accessibilityEvidence.js:generic-api-key:2

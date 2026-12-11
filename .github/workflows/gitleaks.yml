@@ -1,0 +1,41 @@
+name: Gitleaks — secret scanning
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitleaks-history
+  cancel-in-progress: false
+
+jobs:
+  secret-scan:
+    name: Gitleaks
+    # Standard GitHub-hosted runners are free for this public repository.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch accessible pull-request history
+        shell: bash
+        run: git fetch --no-tags origin '+refs/pull/*:refs/audit-pull/*'
+
+      - name: Scan reachable Git history
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
+            git --gitleaks-ignore-path=/repo/.gitleaksignore --redact=100 --no-banner --log-level=warn --exit-code=1 --log-opts="--all" /repo
