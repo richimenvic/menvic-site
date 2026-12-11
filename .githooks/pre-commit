@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Install locally only after verifying native Git and existing synchronization hooks.
+set -euo pipefail
+
+scanner="${GITLEAKS_BIN:-gitleaks}"
+if ! command -v "$scanner" >/dev/null 2>&1; then
+  echo "Gitleaks: scanner unavailable; commit blocked." >&2
+  exit 1
+fi
+version="$("$scanner" version 2>/dev/null)"
+if [[ "$version" != "8.30.1" ]]; then
+  echo "Gitleaks: required version 8.30.1; commit blocked." >&2
+  exit 1
+fi
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+# Scan only staged changes; never emit match values or store a report.
+if "$scanner" git --pre-commit --staged --redact=100 --no-banner --log-level=error --exit-code=1 . >/dev/null 2>&1; then
+  exit 0
+else
+  echo "Gitleaks: staged scan failed or detected a potential secret; commit blocked. Review privately." >&2
+  exit 1
+fi
